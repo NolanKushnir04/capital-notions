@@ -1640,6 +1640,38 @@ a {
 }
 
 /* =========================
+   Agent Desk (employees only, /desk)
+   ========================= */
+.desk-login {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 0 48px;
+}
+
+.desk-login__form {
+  margin-top: 28px;
+}
+
+.desk-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.desk-header__account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.desk-header__user {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* =========================
    404
    ========================= */
 .not-found {
