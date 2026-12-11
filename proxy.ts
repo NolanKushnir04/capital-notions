@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isDeskPreview } from "@/app/lib/desk/preview";
 
 /**
  * Desk gate: refreshes the Supabase session cookie and sends anyone not
@@ -7,6 +8,9 @@ import { NextResponse, type NextRequest } from "next/server";
  * (requireDeskUser), so this is a first filter, not the only one.
  */
 export async function proxy(request: NextRequest) {
+  // Local preview (dev server + DESK_PREVIEW=1 only): no login.
+  if (isDeskPreview()) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

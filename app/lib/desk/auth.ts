@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createDeskClient } from "@/app/lib/supabase/server";
+import { isDeskPreview, PREVIEW_USER } from "./preview";
 
 export type DeskRole = "owner" | "staff";
 
@@ -15,6 +16,7 @@ export type DeskUser = {
  * the user must also have a row in `desk_staff`.
  */
 export async function getDeskUser(): Promise<DeskUser | null> {
+  if (isDeskPreview()) return PREVIEW_USER;
   const supabase = await createDeskClient();
   const {
     data: { user },
