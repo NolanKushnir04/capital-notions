@@ -48,7 +48,9 @@ export default function SiteFooter() {
           licensed advisor before making investment decisions.
         </p>
 
-        <p className="site-footer__copy">© {year} Capital Notions</p>
+        <p className="site-footer__copy">
+          © {year} Capital Notions · <Link href="/desk/login">Staff login</Link>
+        </p>
       </div>
     </footer>
   );
