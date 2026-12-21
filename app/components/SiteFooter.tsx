@@ -50,6 +50,8 @@ export default function SiteFooter() {
 
         <p className="site-footer__copy">
           © {year} Capital Notions · <Link href="/desk/login">Staff login</Link>
+          {" · "}
+          <a href="https://algo.capitalnotions.ca/login">Kalgo1 login</a>
         </p>
       </div>
     </footer>
