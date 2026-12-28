@@ -172,11 +172,7 @@ export default async function DeskReportPage({ params }: Props) {
             </p>
           )}
 
-          {pendingGate.gate === 4 && !isOwner ? (
-            <p className="desk-muted">Gate 4 is decided by the owner.</p>
-          ) : (
-            <GateDecisionForm ticker={report.ticker} gate={pendingGate.gate} />
-          )}
+          <GateDecisionForm ticker={report.ticker} gate={pendingGate.gate} />
         </section>
       )}
 

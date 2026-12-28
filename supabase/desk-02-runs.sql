@@ -117,8 +117,8 @@ drop policy if exists "desk_jobs: staff read" on public.desk_jobs;
 create policy "desk_jobs: staff read" on public.desk_jobs
   for select to authenticated using (public.is_desk_staff());
 
--- Staff may queue jobs in their own name. Gate 4 decisions and Publish are
--- owner-only (pending the owner's confirmation; see PROGRESS.md).
+-- Staff may queue jobs in their own name. Publish is owner-only (Gate 4 was
+-- too until desk-03-runners.sql opened it to all staff).
 drop policy if exists "desk_jobs: staff insert" on public.desk_jobs;
 create policy "desk_jobs: staff insert" on public.desk_jobs
   for insert to authenticated

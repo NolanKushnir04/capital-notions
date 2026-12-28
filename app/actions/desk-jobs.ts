@@ -28,9 +28,8 @@ async function queueJob(
 ): Promise<DeskActionState> {
   const user = await requireDeskUser();
 
-  const ownerOnly =
-    OWNER_ONLY.includes(command) || (command === "gate_decision" && payload.gate === 4);
-  if (ownerOnly && user.role !== "owner") {
+  // Any staff member may decide Gates 1-4; only the owner may publish.
+  if (OWNER_ONLY.includes(command) && user.role !== "owner") {
     return { status: "error", message: "Only the owner can do this." };
   }
 
