@@ -23,6 +23,7 @@ export type DeskReport = {
   price_date: string | null;
   note: string | null;
   flag_count: number;
+  started_by?: string | null;
   updated_at: string;
 };
 
@@ -33,7 +34,8 @@ export type JobCommand =
   | "gate_decision"
   | "pause"
   | "re_price"
-  | "publish";
+  | "publish"
+  | "analyst_layer";
 
 export type DeskJob = {
   id: number;
@@ -101,4 +103,17 @@ export const COMMAND_LABEL: Record<JobCommand, string> = {
   pause: "Pause",
   re_price: "Re-price",
   publish: "Publish",
+  analyst_layer: "Analyst layer",
 };
+
+/** What the analyst writes at Gate 4 (CN guide, "Gate 4: the analyst layer"). */
+export type AnalystLayer = {
+  rating: "Buy" | "Hold" | "Sell";
+  target: number;
+  differ: string;
+  notes: string;
+  verdict: string;
+  settle: string;
+};
+
+export type AnalystLayerSubmission = AnalystLayer & { submitted_at: string; status: DeskJob["status"] };

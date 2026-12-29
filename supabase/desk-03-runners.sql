@@ -119,7 +119,8 @@ insert into public.desk_runners (machine, label) values
 on conflict (machine) do nothing;
 
 -- 5. Gate 4 open to all staff; Publish stays owner-only.
---    (Replaces the policy from desk-02-runs.sql.)
+--    (Replaces the policy from desk-02-runs.sql. Superseded the same day by
+--    desk-04-analyst-layer.sql: Gate 4 decisions are owner-only again.)
 drop policy if exists "desk_jobs: staff insert" on public.desk_jobs;
 create policy "desk_jobs: staff insert" on public.desk_jobs
   for insert to authenticated

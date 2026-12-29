@@ -4,6 +4,7 @@ import { requireDeskUser } from "@/app/lib/desk/auth";
 import {
   eventText,
   formatDeskTime,
+  getAnalystLayer,
   getEvents,
   getGates,
   getOpenJobs,
@@ -13,6 +14,7 @@ import { isDeskPreview } from "@/app/lib/desk/preview";
 import { COMMAND_LABEL, DESK_STEPS, STATE_LABEL } from "@/app/lib/desk/types";
 import CommandForm from "@/app/components/desk/CommandForm";
 import GateDecisionForm from "@/app/components/desk/GateDecisionForm";
+import AnalystLayerForm from "@/app/components/desk/AnalystLayerForm";
 
 export const dynamic = "force-dynamic";
 
@@ -30,16 +32,19 @@ export default async function DeskReportPage({ params }: Props) {
   const report = await getReport(ticker);
   if (!report) notFound();
 
-  const [gates, events, jobs] = await Promise.all([
+  const [gates, events, jobs, layer] = await Promise.all([
     getGates(ticker),
     getEvents(ticker, 30),
     getOpenJobs(ticker),
+    getAnalystLayer(ticker),
   ]);
 
   const pendingGate = gates.find((g) => g.status === "pending");
   const pastGates = gates.filter((g) => g.status !== "pending");
   const currentIndex = DESK_STEPS.findIndex((s) => s.step === report.step);
   const isOwner = user.role === "owner";
+  // Gate 4: the analyst who started the report writes the layer; the owner signs off.
+  const canWriteLayer = isOwner || (!!report.started_by && report.started_by === user.id);
   const busy = jobs.length > 0 || report.state === "running" || report.state === "queued";
   const gate4Done = gates.some((g) => g.gate === 4 && g.status === "approved");
   const upside =
@@ -172,7 +177,56 @@ export default async function DeskReportPage({ params }: Props) {
             </p>
           )}
 
-          <GateDecisionForm ticker={report.ticker} gate={pendingGate.gate} />
+          {pendingGate.gate === 4 && (
+            <>
+              <h3 className="desk-gate__head">Analyst layer</h3>
+              <p className="desk-muted">
+                {layer
+                  ? `Sent ${formatDeskTime(layer.submitted_at)}${
+                      layer.status === "done" ? ", now in the report." : ", being added to the report."
+                    }`
+                  : "Not written yet. The analyst who started this report writes it."}
+              </p>
+              {canWriteLayer ? (
+                <AnalystLayerForm ticker={report.ticker} previous={layer} />
+              ) : (
+                layer && (
+                  <dl className="desk-layer__view">
+                    <dt>Rating and target</dt>
+                    <dd>
+                      {layer.rating} · ${layer.target.toFixed(2)}
+                    </dd>
+                    <dt>Where we differ</dt>
+                    <dd>{layer.differ}</dd>
+                    {layer.notes && (
+                      <>
+                        <dt>Analyst Notes</dt>
+                        <dd>{layer.notes}</dd>
+                      </>
+                    )}
+                    <dt>Verdict</dt>
+                    <dd>{layer.verdict}</dd>
+                    <dt>What would settle it</dt>
+                    <dd>{layer.settle}</dd>
+                  </dl>
+                )
+              )}
+              <h3 className="desk-gate__head">Owner sign-off</h3>
+            </>
+          )}
+
+          {pendingGate.gate === 4 && !isOwner ? (
+            <p className="desk-muted">The owner approves Gate 4 once the analyst layer is in the report.</p>
+          ) : (
+            <>
+              {pendingGate.gate === 4 && !layer && (
+                <p className="desk-muted">
+                  No analyst layer yet. Approving now finishes the report without one.
+                </p>
+              )}
+              <GateDecisionForm ticker={report.ticker} gate={pendingGate.gate} />
+            </>
+          )}
         </section>
       )}
 

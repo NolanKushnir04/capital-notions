@@ -2032,6 +2032,52 @@ a {
   flex-wrap: wrap;
 }
 
+/* Gate 4: the analyst layer */
+.desk-layer__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.desk-layer select,
+.desk-layer input {
+  width: 100%;
+  font: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #d6d6d2;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.desk-layer select:focus,
+.desk-layer input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.desk-layer__view {
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+}
+
+.desk-layer__view dt {
+  margin-top: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.desk-layer__view dd {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  white-space: pre-line;
+}
+
 .desk-actions {
   display: flex;
   gap: 10px;
@@ -2064,6 +2110,10 @@ a {
     padding: 22px 18px;
   }
 
+  .desk-layer__row {
+    grid-template-columns: 1fr;
+  }
+
   .desk-steps {
     grid-template-columns: 1fr 1fr;
   }
@@ -2083,5 +2133,6 @@ a {
   margin-left: auto;
   margin-right: auto;
 }
+
 
 
