@@ -42,15 +42,24 @@ async function queueJob(
   const supabase = await createDeskClient();
 
   // One open job per ticker: the runner works a report one step at a time.
+  // Pause is the exception: it has to reach a report that is running, so it
+  // only checks that no other pause is already waiting.
   if (ticker) {
-    const { data: open } = await supabase
+    let query = supabase
       .from("desk_jobs")
       .select("id")
       .eq("ticker", ticker)
-      .in("status", ["queued", "running"])
-      .limit(1);
+      .in("status", ["queued", "running"]);
+    if (command === "pause") query = query.eq("command", "pause");
+    const { data: open } = await query.limit(1);
     if (open && open.length > 0) {
-      return { status: "error", message: `${ticker} already has a job waiting or running.` };
+      return {
+        status: "error",
+        message:
+          command === "pause"
+            ? `${ticker} is already being paused.`
+            : `${ticker} already has a job waiting or running.`,
+      };
     }
   }
 
