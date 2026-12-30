@@ -35,6 +35,7 @@ const TEAM: { group: string; members: Member[] }[] = [
         name: "Gavin Mathis",
         role: "Research Analyst Lead",
         bio: "Gavin leads our analysts in Equity Research, Valuations and Market Commentary.",
+        photo: "gavin-mathis.jpeg",
       },
       {
         name: "Dhruv Sapra",
