@@ -39,7 +39,7 @@ const TEAM: { group: string; members: Member[] }[] = [
       {
         name: "Dhruv Sapra",
         role: "Technology & Engineering Lead",
-        bio: "Dhruv leads the technology behind our research tools and the Kalgo algorithms.",
+        bio: "Dhruv leads the technology behind the Agent Desk, our in-house equity research tool.",
       },
       {
         name: "Alexia Dumouchel",
