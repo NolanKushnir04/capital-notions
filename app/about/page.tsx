@@ -14,7 +14,7 @@ type Member = {
   name: string;
   role: string;
   bio: string;
-  photo: string; // file in /public/team
+  photo?: string; // file in /public/team; initials show until there is one
 };
 
 /*
@@ -23,31 +23,41 @@ type Member = {
  */
 const TEAM: { group: string; members: Member[] }[] = [
   {
-    group: "Research",
+    group: "Team",
     members: [
       {
         name: "Nolan Kushnir",
         role: "Founder & Head of Investment Research",
-        bio: "Nolan is the Head of all Equity Research, Financial Modelling, Valuations and Risk Analyses.",
-        photo: "nolan_kushnir6.jpeg",
+        bio: "Nolan leads all Equity Research, Financial Modelling, Valuations and Risk Analyses.",
+        photo: "nolan-kushnir.jpeg",
       },
       {
-        name: "Nicolas Liang",
+        name: "Gavin Mathis",
         role: "Research Analyst Lead",
-        bio: "Nicolas is the Analyst Lead and specializes in Equity Research, Valuations and Market Commentary.",
-        photo: "nicolas-liang.jpeg",
+        bio: "Gavin leads our analysts in Equity Research, Valuations and Market Commentary.",
       },
       {
-        name: "Tim Sorochkin",
-        role: "Equity Research Analyst",
-        bio: "Tim is an Equity Analyst who specializes in Quantitative Research and Risk Analyses.",
-        photo: "Tim_Sorochkin.jpeg",
+        name: "Dhruv Sapra",
+        role: "Technology & Engineering Lead",
+        bio: "Dhruv leads the technology behind our research tools and the Kalgo algorithms.",
       },
       {
-        name: "Charlie Cao",
+        name: "Alexia Dumouchel",
         role: "Equity Research Analyst",
-        bio: "Charlie is an Equity Analyst who specializes in Quantitative Research and Market Research.",
-        photo: "Charlie.jpeg",
+        bio: "Alexia is an Equity Analyst who contributes to our reports and company analysis.",
+        photo: "alexia-headshot.jpeg",
+      },
+      {
+        name: "Ethan Attard",
+        role: "Equity Research Analyst",
+        bio: "Ethan is an Equity Analyst who contributes to our reports and company analysis.",
+        photo: "ethan-attard.jpeg",
+      },
+      {
+        name: "Kavish Ghelani",
+        role: "Equity Research Analyst",
+        bio: "Kavish is an Equity Analyst who contributes to our reports and company analysis.",
+        photo: "kavish-ghelani.jpeg",
       },
     ],
   },
@@ -108,13 +118,22 @@ export default function AboutPage() {
               {members.map((m, i) => (
                 <li key={m.name} className="member">
                   <div className="member__photo">
-                    <Image
-                      src={`/team/${m.photo}`}
-                      alt={`Portrait of ${m.name}`}
-                      fill
-                      sizes="(max-width: 680px) 50vw, (max-width: 960px) 33vw, 300px"
-                      priority={group === "Research" && i < 3}
-                    />
+                    {m.photo ? (
+                      <Image
+                        src={`/team/${m.photo}`}
+                        alt={`Portrait of ${m.name}`}
+                        fill
+                        sizes="(max-width: 680px) 50vw, (max-width: 960px) 50vw, 344px"
+                        priority={group === "Team" && i < 3}
+                      />
+                    ) : (
+                      <span className="member__initials" aria-hidden="true">
+                        {m.name
+                          .split(" ")
+                          .map((part) => part[0])
+                          .join("")}
+                      </span>
+                    )}
                   </div>
                   <h4 className="member__name">{m.name}</h4>
                   <p className="member__role">{m.role}</p>
