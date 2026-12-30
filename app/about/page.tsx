@@ -41,6 +41,7 @@ const TEAM: { group: string; members: Member[] }[] = [
         name: "Dhruv Sapra",
         role: "Technology & Engineering Lead",
         bio: "Dhruv leads the technology behind the Agent Desk, our in-house equity research tool.",
+        photo: "dhruv-sapra.jpeg",
       },
       {
         name: "Alexia Dumouchel",
