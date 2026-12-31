@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import CallCard from "@/app/components/CallCard";
 import { formatDate, getAllEntries } from "@/app/lib/content";
-import { money, pctFrom } from "@/app/lib/format";
+import { getPriceRange } from "@/app/lib/price-range";
 import { getQuote } from "@/app/lib/prices";
 import { alternatesFor } from "@/app/lib/site";
 
@@ -23,7 +23,13 @@ export default async function TrackRecordPage() {
   );
 
   const rows = await Promise.all(
-    calls.map(async (call) => ({ call, quote: await getQuote(call.ticker!) }))
+    calls.map(async (call) => {
+      const [quote, range] = await Promise.all([
+        getQuote(call.ticker!),
+        getPriceRange(call),
+      ]);
+      return { call, quote, range };
+    })
   );
 
   const quoteDates = rows.flatMap((r) => (r.quote ? [r.quote.asOf] : []));
@@ -48,76 +54,29 @@ export default async function TrackRecordPage() {
         <p className="empty-state">Tracked calls will appear here.</p>
       ) : (
         <>
-          <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Report</th>
-                  <th scope="col">Ticker</th>
-                  <th scope="col">Rating</th>
-                  <th scope="col" className="num">Reference price</th>
-                  <th scope="col" className="num">Price target</th>
-                  <th scope="col" className="num">Current price</th>
-                  <th scope="col" className="num">Return since publication</th>
-                  <th scope="col" className="num">Upside to target</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ call, quote }) => {
-                  const ref = call.priceAtPublication!;
-                  return (
-                    <tr key={call.slug}>
-                      <td>
-                        <Link href={`/reports/${call.slug}`} className="data-table__report">
-                          {call.title}
-                        </Link>
-                        <span className="data-table__date">{formatDate(call.date, "short")}</span>
-                      </td>
-                      <td className="data-table__ticker">
-                        {call.ticker}
-                        {call.exchange && (
-                          <span className="data-table__exchange">{call.exchange}</span>
-                        )}
-                      </td>
-                      <td>
-                        {call.rating ? (
-                          <span className={`rating rating--${call.rating.toLowerCase()}`}>
-                            {call.rating}
-                          </span>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="num">{money(ref)}</td>
-                      <td className="num">
-                        {call.priceTarget !== undefined ? money(call.priceTarget) : "—"}
-                      </td>
-                      <td className="num">{quote ? money(quote.price) : "—"}</td>
-                      <td className="num data-table__strong">
-                        {quote ? pctFrom(quote.price, ref) : "—"}
-                      </td>
-                      <td className="num">
-                        {quote && call.priceTarget !== undefined
-                          ? pctFrom(call.priceTarget, quote.price)
-                          : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="calls">
+            {rows.map(({ call, quote, range }) => (
+              <CallCard
+                key={call.slug}
+                call={call}
+                price={quote?.price ?? null}
+                range={range}
+              />
+            ))}
           </div>
 
           <p className="table-note">
             {asOf ? (
               <>
-                Prices as of {formatDate(asOf)} · Source: Finnhub, refreshed hourly.
+                Prices as of {formatDate(asOf)} · Sources: Finnhub, Nasdaq. Refreshed hourly.
                 {pricesMissing && " Some live prices are currently unavailable."}
               </>
             ) : (
               <>Live prices are currently unavailable.</>
             )}{" "}
-            Returns are price-only and exclude dividends. Past performance does
+            Peak and low are the highest and lowest daily closes since
+            publication, or the current price if it is beyond them. They are only known in hindsight and are not returns
+            anyone is assumed to have earned. Returns are price-only and exclude dividends. Past performance does
             not guarantee future results, and nothing here is investment advice.
           </p>
         </>

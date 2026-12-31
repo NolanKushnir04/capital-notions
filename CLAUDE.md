@@ -57,9 +57,14 @@ Modern minimal financial press: Berkshire Hathaway esque with WSJ/FT polish. Ser
   - `KeyTakeaways`: bullet box from the `takeaways` frontmatter list (between summary box and body)
   - `SubscribeInline`: one-line email form (home)
   - `ReadingProgress`
+  - `CallCard`: one tracked call on `/track-record` (headline return, SVG range bar, figures). On a call for the price to fall, the low counts as the best outcome
 - `app/lib/content.ts`: **all markdown reading goes through here** (`getAllEntries`, `getEntry`, `formatDate`). Don't read `content/` directly in pages.
 - `app/lib/format.ts`: `money()` and `pctFrom()`, shared by the summary box and the track record
 - `app/lib/prices.ts`: `getQuote(ticker)` fetches live prices from Finnhub, cached 1h. **Keep this and the page's `revalidate` both short**: the two caches stack (a rebuild can reuse a stale cached price), which once left prices 2 days old when both were 24h. It returns `null` with no key, on any error, or for an unknown symbol, so pages show "—". **The free plan covers US listings only**, so TSX tickers won't get prices.
+- `app/lib/price-range.ts`: `getPriceRange(call)` gives the peak, low and first target hit since publication from the Supabase table `daily_closes` (`supabase/track-01-daily-closes.sql`). It returns `null` (page shows "—") if the history starts more than 5 days after publication
+- `app/api/cron/prices/route.ts`: daily job that saves each tracked ticker's close. `vercel.json` runs it on weekdays at 22:30 UTC; it needs `CRON_SECRET` and refuses to save while the market is open
+- `scripts/import-closes.mjs`: loads past closes from a CSV (check only unless `--write`). Use it for missed days or a report published before today. Keep CSVs out of this public repo, and never use Bloomberg data. **After a stock split**, the stored closes and the report's reference price and target need adjusting by hand
+- `app/lib/supabase/service.ts`: `serviceClient()`, service-role client, server code only
 - `app/lib/site.ts`: `SITE_URL` (default `https://capitalnotions.ca`, overridable with `NEXT_PUBLIC_SITE_URL`), `absoluteUrl()`, and `alternatesFor(path)`. **Every page's metadata sets `alternates: alternatesFor("/path")`**, because Next replaces `alternates` per page and this keeps both the canonical URL and the RSS link.
 - `app/actions/subscribe.ts`: Supabase insert into `Subscribers`
 - Pages: `/`, `/reports`, `/reports/[slug]`, `/track-record` (revalidates hourly), `/blog`, `/blog/[slug]`, `/about` (team is a data array at the top; `photo` is optional and falls back to initials. Headshots are 960x1200 on white, head about 58% of the height with about 8% space above, bios two lines on desktop), `/subscribe` (metadata lives in `subscribe/layout.tsx` because the page is a client component), `not-found.tsx`
@@ -68,6 +73,7 @@ Modern minimal financial press: Berkshire Hathaway esque with WSJ/FT polish. Ser
 ## Environment variables (`.env.local`, gitignored; mirror them in Vercel)
 - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`: newsletter signups
 - `FINNHUB_API_KEY`: live prices for `/track-record` (optional; without it, prices show "—")
+- `CRON_SECRET`: password for the daily price job (Vercel Production only; not needed locally)
 - Never print or commit values. After changing env vars in Vercel, redeploy.
 
 ## Content conventions (`content/reports/*.md`, `content/blog/*.md`)

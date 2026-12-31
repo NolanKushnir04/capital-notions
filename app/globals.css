@@ -1399,106 +1399,143 @@ a {
 /* =========================
    Track record
    ========================= */
-.table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+.calls {
+  border-top: 1px solid var(--ink);
 }
 
-.data-table {
-  width: 100%;
-  min-width: 860px;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
+.call {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--rule);
 }
 
-.data-table th {
-  padding: 0 14px 12px;
-  border-bottom: 1px solid var(--ink);
-  text-align: left;
-  vertical-align: bottom;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.call__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.call__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 
-.data-table td {
-  padding: 18px 14px;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: top;
-  color: var(--ink-soft);
-}
-
-.data-table th:first-child,
-.data-table td:first-child {
-  padding-left: 0;
-}
-
-.data-table th:last-child,
-.data-table td:last-child {
-  padding-right: 0;
-}
-
-.data-table tbody tr {
-  transition: background-color 0.15s ease;
-}
-
-.data-table tbody tr:hover {
-  background: var(--bg-subtle);
-}
-
-.data-table .num {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.data-table__report {
-  display: block;
-  max-width: 300px;
-  font-family: var(--font-serif);
-  font-size: 1.02rem;
+.call__ticker {
   font-weight: 600;
-  line-height: 1.35;
+  color: var(--ink);
+}
+
+.call__meta .rating {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.call__title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.call__title a {
   color: var(--ink);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.data-table__report:hover {
+.call__title a:hover {
   color: var(--accent);
 }
 
-.data-table__date {
+.call__return {
+  flex-shrink: 0;
+  margin: 0;
+  text-align: right;
+}
+
+.call__return-value {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.call__return-label {
   display: block;
   margin-top: 4px;
   font-size: 0.8rem;
   color: var(--muted);
 }
 
-.data-table__ticker {
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
+/* Price range bar. The same markers are the key beside each figure. */
+.range {
+  display: block;
+  margin: 28px 0 20px;
 }
 
-.data-table__exchange {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.72rem;
-  font-weight: 500;
+.range__axis { stroke: var(--rule); stroke-width: 1; }
+.range__bar { fill: var(--accent); fill-opacity: 0.22; }
+.range__end { stroke: var(--accent); stroke-width: 2; }
+.range__ref { stroke: var(--ink); stroke-width: 2; }
+.range__now { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.range__target { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+
+.call__figures {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px 24px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.call__figure dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
-.data-table__strong {
+.call__key {
+  flex-shrink: 0;
+}
+
+.call__figure dd {
+  margin: 2px 0 0;
+}
+
+.call__value {
+  display: block;
   font-weight: 600;
   color: var(--ink);
 }
 
-.data-table .rating {
-  font-size: 0.85rem;
-  font-weight: 600;
+.call__note {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (max-width: 680px) {
+  .call__head {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .call__return {
+    text-align: left;
+  }
+
+  .call__figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .table-note {

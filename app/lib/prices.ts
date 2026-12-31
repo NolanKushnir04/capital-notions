@@ -13,7 +13,11 @@ export type Quote = { price: number; asOf: Date };
 
 const ONE_HOUR = 60 * 60;
 
-export async function getQuote(ticker: string): Promise<Quote | null> {
+/** `fresh` skips the hour-long cache (used by the daily job). */
+export async function getQuote(
+  ticker: string,
+  { fresh = false }: { fresh?: boolean } = {}
+): Promise<Quote | null> {
   const key = process.env.FINNHUB_API_KEY;
   if (!key) return null;
 
@@ -22,7 +26,7 @@ export async function getQuote(ticker: string): Promise<Quote | null> {
       `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(ticker)}`,
       {
         headers: { "X-Finnhub-Token": key },
-        next: { revalidate: ONE_HOUR },
+        ...(fresh ? { cache: "no-store" as const } : { next: { revalidate: ONE_HOUR } }),
       }
     );
     if (!res.ok) return null;
@@ -32,6 +36,24 @@ export async function getQuote(ticker: string): Promise<Quote | null> {
     if (!data.c || !data.t) return null;
 
     return { price: data.c, asOf: new Date(data.t * 1000) };
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the US market is in its regular session; null if it can't be checked. */
+export async function isMarketOpen(): Promise<boolean | null> {
+  const key = process.env.FINNHUB_API_KEY;
+  if (!key) return null;
+
+  try {
+    const res = await fetch("https://finnhub.io/api/v1/stock/market-status?exchange=US", {
+      headers: { "X-Finnhub-Token": key },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { isOpen?: boolean };
+    return data.isOpen ?? null;
   } catch {
     return null;
   }
